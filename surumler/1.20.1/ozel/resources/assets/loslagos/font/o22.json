@@ -1,0 +1,6 @@
+{
+  "providers": [
+    { "type": "ttf", "file": "loslagos:poppins-medium.ttf", "size": 28, "oversample": 4.0, "shift": [0, -5.6] },
+    { "type": "reference", "id": "minecraft:default" }
+  ]
+}

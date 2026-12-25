@@ -1,0 +1,31 @@
+# 1.21.11 → 26.1 (karartmasız; Mojang adları zaten kaynaktaki adlar)
+# GUI: "render" → "extract" yeniden adlandırması
+\bGuiGraphics\b => GuiGraphicsExtractor
+net\.minecraft\.client\.gui\.components\.PlayerFaceRenderer => net.minecraft.client.gui.components.PlayerFaceExtractor
+PlayerFaceRenderer\.draw\( => PlayerFaceExtractor.extractRenderState(
+public void render\((net\.minecraft\.client\.gui\.)?GuiGraphicsExtractor => public void extractRenderState($1GuiGraphicsExtractor
+super\.render\(g, mx, my, tick\) => super.extractRenderState(g, mx, my, tick)
+public void renderBackground\((net\.minecraft\.client\.gui\.)?GuiGraphicsExtractor => public void extractBackground($1GuiGraphicsExtractor
+super\.renderBackground\( => super.extractBackground(
+renderBlurredBackground\(g\) => extractBlurredBackground(g)
+\bg\.drawString\( => g.text(
+\bg\.renderItem\( => g.item(
+\bg\.submitEntityRenderState\( => g.entity(
+# Fabric API yeniden adlandırmaları
+net\.fabricmc\.fabric\.api\.client\.keybinding\.v1\.KeyBindingHelper => net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+KeyBindingHelper\.registerKeyBinding\( => KeyMappingHelper.registerKeyMapping(
+LivingEntityFeatureRendererRegistrationCallback => LivingEntityRenderLayerRegistrationCallback
+# Diğer
+new OptionsScreen\(this, minecraft\.options\) => new OptionsScreen(this, minecraft.options, false)
+mc\.level\.random\b => mc.level.getRandom()
+new LevelSettings\(([^,]+), (GameType\.\w+), (false|true), (Difficulty\.\w+), (true|false),\s*(?:new GameRules\([^)]*\(?\)?\)|\w+), WorldDataConfiguration\.DEFAULT\) => new LevelSettings($1, $2, new LevelSettings.DifficultySettings($4, $3, false), $5, WorldDataConfiguration.DEFAULT)
+# Render durumu paketleri taşındı
+net\.minecraft\.client\.gui\.render\.state\.pip\. => net.minecraft.client.renderer.state.gui.pip.
+net\.minecraft\.client\.gui\.render\.state\.GuiRenderState => net.minecraft.client.renderer.state.gui.GuiRenderState
+Lnet/minecraft/client/gui/render/state/pip/ => Lnet/minecraft/client/renderer/state/gui/pip/
+Lnet/minecraft/client/gui/render/state/BlitRenderState; => Lnet/minecraft/client/renderer/state/gui/BlitRenderState;
+Lnet/minecraft/client/gui/render/state/GuiRenderState; => Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
+net\.minecraft\.client\.renderer\.state\.CameraRenderState => net.minecraft.client.renderer.state.level.CameraRenderState
+\bPerspectiveProjectionMatrixBuffer\b => ProjectionMatrixBuffer
+\n[ \t]*cam\.entityPos = cam\.pos; =>
+RenderTypes\.entityCutoutNoCull\( => RenderTypes.entityCutout(

@@ -1,0 +1,47 @@
+# 1.21.11 → 1.21.6-1.21.8 (Mojang eşlemeleri). Önce 1.21.10 farkları, sonra 1.21.9'da gelen değişiklikler.
+\bIdentifier\b => ResourceLocation
+net\.minecraft\.util\.Util\b => net.minecraft.Util
+net\.minecraft\.client\.model\.player\.PlayerModel => net.minecraft.client.model.PlayerModel
+net\.minecraft\.world\.level\.gamerules\.GameRules => net.minecraft.world.level.GameRules
+import net\.minecraft\.client\.renderer\.rendertype\.RenderTypes; => import net.minecraft.client.renderer.RenderType;
+\bRenderTypes\. => RenderType.
+\n[ \t]*s\.(right|left)HandItemStack = ItemStack\.EMPTY; =>
+loslagos\$menuKamerasi\(Level level => loslagos\$menuKamerasi(net.minecraft.world.level.BlockGetter level
+
+# --- 1.21.9'da gelenler ---
+# Girdi olayları (1.21.9 öncesi: ayrı sayılar). Kendi kayıt sınıflarımız: com.loslagos.client.uyum.*
+net\.minecraft\.client\.input\.(MouseButtonEvent|KeyEvent|CharacterEvent) => com.loslagos.client.uyum.$1
+public boolean mouseClicked\(MouseButtonEvent e, boolean cift\) \{ => public boolean mouseClicked(double _ex, double _ey, int _eb) { MouseButtonEvent e = new MouseButtonEvent(_ex, _ey, _eb); boolean cift = false;
+super\.mouseClicked\(e, cift\) => super.mouseClicked(e.x(), e.y(), e.button())
+public boolean mouseDragged\(MouseButtonEvent e, double dx, double dy\) \{ => public boolean mouseDragged(double _ex, double _ey, int _eb, double dx, double dy) { MouseButtonEvent e = new MouseButtonEvent(_ex, _ey, _eb);
+super\.mouseDragged\(e, dx, dy\) => super.mouseDragged(e.x(), e.y(), e.button(), dx, dy)
+public boolean mouseReleased\(MouseButtonEvent e\) \{ => public boolean mouseReleased(double _ex, double _ey, int _eb) { MouseButtonEvent e = new MouseButtonEvent(_ex, _ey, _eb);
+super\.mouseReleased\(e\) => super.mouseReleased(e.x(), e.y(), e.button())
+public boolean keyPressed\(KeyEvent e\) \{ => public boolean keyPressed(int _ek, int _es, int _em) { KeyEvent e = new KeyEvent(_ek, _es, _em);
+super\.keyPressed\(e\) => super.keyPressed(e.key(), e.scancode(), e.modifiers())
+public boolean charTyped\(CharacterEvent e\) \{ => public boolean charTyped(char _ec, int _em) { CharacterEvent e = new CharacterEvent(_ec, _em);
+super\.charTyped\(e\) => super.charTyped((char) e.codepoint(), e.modifiers())
+# Yazı tipi: 1.21.9 öncesi Style.withFont doğrudan ResourceLocation alır
+import net\.minecraft\.network\.chat\.FontDescription; =>
+new FontDescription\.Resource\( => (
+\bFontDescription\b => net.minecraft.resources.ResourceLocation
+# Oyuncu skini: 1.21.9 öncesi net.minecraft.client.resources.PlayerSkin(doku, url, pelerin, elitra, model, güvenli)
+net\.minecraft\.world\.entity\.player\.PlayerSkin => net.minecraft.client.resources.PlayerSkin
+net\.minecraft\.world\.entity\.player\.PlayerModelType\. => net.minecraft.client.resources.PlayerSkin.Model.
+new net\.minecraft\.core\.ClientAsset\.ResourceTexture\((\w+), \w+\) => $1
+import net\.minecraft\.core\.ClientAsset; =>
+ClientAsset\.Texture (\w+) = new ClientAsset\.ResourceTexture\((\w+), \w+\); => ResourceLocation $1 = $2;
+new PlayerSkin\(doku, null, null, => new PlayerSkin(doku, null, null, null,
+new PlayerSkin\(s\.body\(\), t, t, => new PlayerSkin(s.texture(), null, t, t,
+new PlayerSkin\((\w+)\.body\(\), s\.cape\(\), s\.elytra\(\), => new PlayerSkin($1.texture(), $1.textureUrl(), s.capeTexture(), s.elytraTexture(),
+\b(s|bizim|yerel)\.body\(\)\.texturePath\(\) => $1.texture()
+\bskin\.cape\(\) => skin.capeTexture()
+# Oyuncu render: 1.21.9 öncesi PlayerRenderer / PlayerRenderState
+\bAvatarRenderState\b => PlayerRenderState
+net\.minecraft\.client\.renderer\.entity\.player\.AvatarRenderer => net.minecraft.client.renderer.entity.player.PlayerRenderer
+# Tuş kategorisi 1.21.9'da sınıf oldu; öncesinde düz metin
+KeyMapping\.Category kategori = KeyMapping\.Category\.register\([^;]*\); => String kategori = "key.category.loslagos.genel";
+player\.PlayerRenderer<\?> => player.PlayerRenderer
+getWindow\(\)\.handle\(\) => getWindow().getWindow()
+# 1.21.9 öncesi EntityRenderState'te ışık alanı yok (GUI'de tam ışıkla çizilir)
+\n[ \t]*s\.lightCoords = isik; =>

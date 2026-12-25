@@ -1,0 +1,12 @@
+# 1.21.11 → 1.21.10 (Mojang eşlemeleri)
+# 1.21.11'de ResourceLocation, Identifier oldu.
+\bIdentifier\b => ResourceLocation
+net\.minecraft\.util\.Util\b => net.minecraft.Util
+net\.minecraft\.client\.model\.player\.PlayerModel => net.minecraft.client.model.PlayerModel
+net\.minecraft\.world\.level\.gamerules\.GameRules => net.minecraft.world.level.GameRules
+import net\.minecraft\.client\.renderer\.rendertype\.RenderTypes; => import net.minecraft.client.renderer.RenderType;
+\bRenderTypes\. => RenderType.
+# 1.21.10'da el eşyası ItemStack alanı yok (ItemStackRenderState zaten boş başlar).
+\n[ \t]*s\.(right|left)HandItemStack = ItemStack\.EMPTY; =>
+# Camera.setup ilk parametresi 1.21.10'da BlockGetter
+loslagos\$menuKamerasi\(Level level => loslagos\$menuKamerasi(net.minecraft.world.level.BlockGetter level

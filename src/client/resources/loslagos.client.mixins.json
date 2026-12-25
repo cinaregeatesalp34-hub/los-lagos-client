@@ -1,0 +1,8 @@
+{
+	"required": true,
+	"package": "com.loslagos.client.mixin",
+	"plugin": "com.loslagos.client.mixin.LosLagosMixinEklentisi",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["AvatarRendererMixin", "PlayerModelMixin", "AbstractClientPlayerMixin", "CameraMixin", "PictureInPictureRendererMixin", "GuiEntityRendererMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

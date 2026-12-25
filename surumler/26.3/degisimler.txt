@@ -1,0 +1,56 @@
+# 1.21.11 → 26.1 (karartmasız; Mojang adları zaten kaynaktaki adlar)
+# GUI: "render" → "extract" yeniden adlandırması
+\bGuiGraphics\b => GuiGraphicsExtractor
+net\.minecraft\.client\.gui\.components\.PlayerFaceRenderer => net.minecraft.client.gui.components.PlayerFaceExtractor
+PlayerFaceRenderer\.draw\( => PlayerFaceExtractor.extractRenderState(
+public void render\((net\.minecraft\.client\.gui\.)?GuiGraphicsExtractor => public void extractRenderState($1GuiGraphicsExtractor
+super\.render\(g, mx, my, tick\) => super.extractRenderState(g, mx, my, tick)
+public void renderBackground\((net\.minecraft\.client\.gui\.)?GuiGraphicsExtractor => public void extractBackground($1GuiGraphicsExtractor
+super\.renderBackground\( => super.extractBackground(
+renderBlurredBackground\(g\) => extractBlurredBackground(g)
+\bg\.drawString\( => g.text(
+\bg\.renderItem\( => g.item(
+\bg\.submitEntityRenderState\( => g.entity(
+# Fabric API yeniden adlandırmaları
+net\.fabricmc\.fabric\.api\.client\.keybinding\.v1\.KeyBindingHelper => net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+KeyBindingHelper\.registerKeyBinding\( => KeyMappingHelper.registerKeyMapping(
+LivingEntityFeatureRendererRegistrationCallback => LivingEntityRenderLayerRegistrationCallback
+# Diğer
+new OptionsScreen\(this, minecraft\.options\) => new OptionsScreen(this, minecraft.options, false)
+mc\.level\.random\b => mc.level.getRandom()
+new LevelSettings\(([^,]+), (GameType\.\w+), (false|true), (Difficulty\.\w+), (true|false),\s*(?:new GameRules\([^)]*\(?\)?\)|\w+), WorldDataConfiguration\.DEFAULT\) => new LevelSettings($1, $2, new LevelSettings.DifficultySettings($4, $3, false), $5, WorldDataConfiguration.DEFAULT)
+# Render durumu paketleri taşındı
+net\.minecraft\.client\.gui\.render\.state\.pip\. => net.minecraft.client.renderer.state.gui.pip.
+net\.minecraft\.client\.gui\.render\.state\.GuiRenderState => net.minecraft.client.renderer.state.gui.GuiRenderState
+Lnet/minecraft/client/gui/render/state/pip/ => Lnet/minecraft/client/renderer/state/gui/pip/
+Lnet/minecraft/client/gui/render/state/BlitRenderState; => Lnet/minecraft/client/renderer/state/gui/BlitRenderState;
+Lnet/minecraft/client/gui/render/state/GuiRenderState; => Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
+net\.minecraft\.client\.renderer\.state\.CameraRenderState => net.minecraft.client.renderer.state.level.CameraRenderState
+\bPerspectiveProjectionMatrixBuffer\b => ProjectionMatrixBuffer
+\n[ \t]*cam\.entityPos = cam\.pos; =>
+RenderTypes\.entityCutoutNoCull\( => RenderTypes.entityCutout(
+# --- 26.2: ekran/HUD yönetimi Minecraft'tan Gui'ye taşındı ---
+\b(mc|minecraft)\.setScreen\( => $1.gui.setScreen(
+\b(mc|minecraft)\.screen\b => $1.gui.screen()
+\bmc\.getOverlay\(\) => mc.gui.overlay()
+\bmc\.getMainRenderTarget\(\) => mc.gameRenderer.mainRenderTarget()
+\bmc\.getDebugOverlay\(\) => mc.gui.hud.getDebugOverlay()
+gameRenderer\.getLighting\(\) => gameRenderer.lighting()
+gameRenderer\.getFeatureRenderDispatcher\(\) => gameRenderer.featureRenderDispatcher()
+\bEntityType\.PLAYER\b => net.minecraft.world.entity.EntityTypes.PLAYER
+mc\.options\.hideGui = ([^;]+); => if (mc.gui.hud.isHidden() != ($1)) mc.gui.hud.toggle();
+mc\.options\.hideGui\b => mc.gui.hud.isHidden()
+WorldPresets::createFlatWorldDimensions => r -> r.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions()
+# --- 26.3: GLFW yerine SDL3; tuş sabitleri InputConstants'ta ---
+import org\.lwjgl\.glfw\.GLFW; => import com.mojang.blaze3d.platform.InputConstants;
+GLFW\.GLFW_KEY_KP_ENTER => InputConstants.KEY_NUMPADENTER
+GLFW\.GLFW_KEY_ENTER => InputConstants.KEY_RETURN
+GLFW\.GLFW_KEY_RIGHT_SHIFT => InputConstants.KEY_RSHIFT
+GLFW\.GLFW_KEY_(ESCAPE|BACKSPACE|LEFT|RIGHT|B)\b => InputConstants.KEY_$1
+GLFW\.glfwSetWindowSize\( => org.lwjgl.sdl.SDLVideo.SDL_SetWindowSize(
+(\w+)\.getWindow\(\)\.toggleFullScreen\(\) => $1.options.fullscreen().set(!$1.options.fullscreen().get())
+(\w+)\.getWindow\(\)\.isFullscreen\(\) => $1.options.fullscreen().get()
+Util\.getPlatform\(\)\.(openPath|openUri)\( => com.loslagos.client.uyum.Ac.$1(
+new OptionsScreen\(this, minecraft\.options, false\) => new OptionsScreen(this, minecraft.options)
+\n[ \t]*s\.attackArm = HumanoidArm\.RIGHT; =>
+InputConstants\.Type\.KEYSYM => InputConstants.Type.KEYBOARD

@@ -1,0 +1,129 @@
+// Los Lagos Client — sürüm başına derleme ortak ayarları.
+// Tek kaynak: ../../src (1.21.11). Her sürüm klasöründe:
+//   gradle.properties  → minecraft_version, fabric_api_version, mc_bagimlilik
+//   degisimler.txt     → "düzenli_ifade => yerine" satırları (tüm Java dosyalarına uygulanır)
+//   ozel/java/...      → bu sürüme özel dosyalar (aynı yoldaki ortak dosyanın yerine geçer)
+//   ozel/resources/... → bu sürüme özel kaynaklar (ör. mixin listesi)
+//   cikar.txt          → bu sürümde derlenmeyecek ortak Java dosyaları (göreli yol)
+
+def kok = file("../..")
+def ortakJava = new File(kok, "src/client/java")
+def ozelJava = file("ozel/java")
+def uretilen = new File(buildDir, "kaynak/java")
+
+def degisimler = []
+def degisimDosyasi = file("degisimler.txt")
+if (degisimDosyasi.exists()) {
+	degisimDosyasi.readLines("UTF-8").each { satir ->
+		def s = satir.trim()
+		if (s.isEmpty() || s.startsWith("#")) return
+		def p = s.split(/\s+=>(\s+|$)/, 2)
+		degisimler << [java.util.regex.Pattern.compile(p[0]), p.length > 1 ? p[1] : ""]
+	}
+}
+def cikarilan = file("cikar.txt").exists() ? file("cikar.txt").readLines("UTF-8").collect { it.trim() }.findAll { it && !it.startsWith("#") } : []
+
+tasks.register("kaynakHazirla") {
+	inputs.dir(ortakJava)
+	if (ozelJava.exists()) inputs.dir(ozelJava)
+	if (degisimDosyasi.exists()) inputs.file(degisimDosyasi)
+	outputs.dir(uretilen)
+	doLast {
+		project.delete(uretilen)
+		def ozelYollar = [] as Set
+		if (ozelJava.exists()) ozelJava.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+			ozelYollar << ozelJava.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+		}
+		ortakJava.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+			def yol = ortakJava.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+			if (ozelYollar.contains(yol) || cikarilan.contains(yol)) return
+			def metin = f.getText("UTF-8")
+			degisimler.each { d -> metin = d[0].matcher(metin).replaceAll(d[1]) }
+			def hedef = new File(uretilen, yol)
+			hedef.parentFile.mkdirs()
+			hedef.setText(metin, "UTF-8")
+		}
+		if (ozelJava.exists()) ozelJava.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+			def yol = ozelJava.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+			def hedef = new File(uretilen, yol)
+			hedef.parentFile.mkdirs()
+			hedef.setText(f.getText("UTF-8"), "UTF-8")
+		}
+	}
+}
+
+loom {
+	splitEnvironmentSourceSets()
+	mods {
+		"loslagos" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+sourceSets {
+	main {
+		java.srcDirs = [new File(kok, "src/main/java")]
+		resources.srcDirs = [new File(kok, "src/main/resources")]
+	}
+	client {
+		java.srcDirs = [uretilen]
+		resources.srcDirs = file("ozel/resources").exists() ? [file("ozel/resources"), new File(kok, "src/client/resources")] : [new File(kok, "src/client/resources")]
+	}
+}
+
+tasks.named("compileClientJava") { dependsOn "kaynakHazirla" }
+tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+
+// 26.x: Minecraft karartmasız (eşleme yok, remap yok) ve Java 25
+def karartmasiz = project.findProperty("karartmasiz") == "true"
+def javaSurumu = karartmasiz ? 25 : (project.findProperty("java_surumu") ?: "21").toInteger()
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	if (karartmasiz) {
+		implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	} else {
+		mappings loom.officialMojangMappings()
+		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	}
+}
+
+processResources {
+	def surum = project.version
+	def mc = project.mc_bagimlilik
+	def jv = ">=" + javaSurumu
+	inputs.property "version", surum
+	inputs.property "mc", mc
+	inputs.property "jv", jv
+	filesMatching("fabric.mod.json") {
+		expand "version": surum, "mc_bagimlilik": mc, "java_bagimlilik": jv
+	}
+}
+
+// Mixin uyumluluk düzeyi eski Java'da (1.20.4 ve öncesi: Java 17) düşürülür
+tasks.named("processClientResources") {
+	def jsur = javaSurumu
+	inputs.property "jsur", jsur
+	if (jsur < 21) filesMatching("loslagos.client.mixins.json") {
+		filter { satir -> satir.replace('"JAVA_21"', '"JAVA_' + jsur + '"') }
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = javaSurumu
+	it.options.encoding = "UTF-8"
+	it.options.compilerArgs += ["-Xmaxerrs", "1000"]
+}
+
+java {
+	sourceCompatibility = JavaVersion.toVersion(javaSurumu)
+	targetCompatibility = JavaVersion.toVersion(javaSurumu)
+}
+
+base {
+	archivesName = "loslagos-client-${project.minecraft_version}"
+}

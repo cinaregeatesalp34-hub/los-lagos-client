@@ -1,0 +1,4 @@
+com/loslagos/client/mixin/GuiEntityRendererMixin.java
+com/loslagos/client/mixin/PictureInPictureRendererMixin.java
+
+com/loslagos/client/mixin/AvatarRendererMixin.java

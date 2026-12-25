@@ -1,0 +1,5 @@
+{
+  "ui.tik": { "sounds": ["loslagos:ui/tik"] },
+  "ui.uzerine": { "sounds": ["loslagos:ui/uzerine"] },
+  "ui.sekme": { "sounds": ["loslagos:ui/sekme"] }
+}

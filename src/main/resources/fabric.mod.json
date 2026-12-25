@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "loslagos",
+	"version": "${version}",
+	"name": "Los Lagos Client",
+	"description": "Los Lagos launcher'ın oyun içi client'ı: kendi ana menü, tanıtım sihirbazı, zoom, blok çerçevesi, ayar menüsü (Sağ Shift).",
+	"authors": ["Bay Stark"],
+	"license": "MIT",
+	"icon": "assets/loslagos/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.loslagos.client.LosLagosClient"]
+	},
+	"mixins": [
+		{ "config": "loslagos.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "${mc_bagimlilik}",
+		"java": "${java_bagimlilik}",
+		"fabric-api": "*"
+	}
+}
