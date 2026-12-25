@@ -158,7 +158,7 @@ public final class Sosyal {
     public static void tik(Minecraft mc) {
         if (!aktif()) return;
         sayac++;
-        if (sayac == 40 || sayac % 600 == 0) yenile(); // açılışta ve 30 sn'de bir
+        if (sayac == 40 || sayac % 1200 == 0) yenile(); // açılışta ve 60 sn'de bir
         if (acikSohbet != null && System.currentTimeMillis() - sonSohbet > 3000) {
             sonSohbet = System.currentTimeMillis();
             sohbetGetir();

@@ -1,6 +1,16 @@
 # Los Lagos Client
 
-Minecraft (Java, Fabric) için Türkçe arayüzlü client modu. Los Lagos launcher'ıyla birlikte kullanılmak üzere yazıldı, tek başına da çalışır.
+Minecraft (Java) için Türkçe arayüzlü client.
+
+## ⬇️ [İndir: Los Lagos Kurulum (Windows)](https://github.com/cinaregeatesalp34-hub/los-lagos-client/releases/latest/download/Los-Lagos-Kurulum.exe)
+
+1. Dosyayı indirip açın ve kurun.
+2. Los Lagos'u açın, sol üstten Microsoft hesabınızla giriş yapın.
+3. Sürümü seçip **OYNA**'ya basın. Gerekli dosyalar kendiliğinden iner.
+
+Minecraft: Java Edition'ı satın almış olmanız gerekir. Kurulum dosyası imzasız olduğu için Windows "bilinmeyen yayımcı" uyarısı gösterebilir.
+
+Bu sayfanın devamı, kodla ilgilenenler içindir.
 
 ## Özellikler
 
@@ -10,7 +20,7 @@ Minecraft (Java, Fabric) için Türkçe arayüzlü client modu. Los Lagos launch
 - Emote: **B**
 - Blok çerçevesi, hareket bulanıklığı, FPS ve koordinat göstergesi
 
-Arkadaş listesi, sohbet ve "şu an çalan" kutusu verisini Los Lagos launcher'ından alır. Launcher bu depoda değildir; onsuz bu bölümler boş kalır.
+Arkadaş listesi, sohbet ve "şu an çalan" kutusu verisini Los Lagos launcher'ından alır. Launcher kurulum dosyasının içindedir, kaynak kodu bu depoda değildir; onsuz bu bölümler boş kalır.
 
 ## Desteklenen sürümler
 
@@ -34,7 +44,7 @@ Arkadaş listesi, sohbet ve "şu an çalan" kutusu verisini Los Lagos launcher'�
 
 Java sütunu oyunu çalıştırmak içindir. Derlemek için bütün sürümlerde JDK 25 kullanın.
 
-## Kurulum
+## Launcher olmadan kurulum
 
 1. [Fabric Loader](https://fabricmc.net/use/installer/) (0.20.1 veya üstü) kurun.
 2. Aynı Minecraft sürümünün [Fabric API](https://modrinth.com/mod/fabric-api) dosyasını `mods` klasörüne koyun.
