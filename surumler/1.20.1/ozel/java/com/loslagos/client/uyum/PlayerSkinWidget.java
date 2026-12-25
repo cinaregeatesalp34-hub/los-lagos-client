@@ -18,7 +18,7 @@ public class PlayerSkinWidget extends AbstractWidget {
     private static final int KIMLIK = -4;
 
     private final Supplier<PlayerSkin> skin;
-    private float donus = 30f, egim = -5f;
+    private float donus = -30f, egim = -5f;
 
     /** modeller kullanılmaz; ortak kodun çağrısı her sürümde aynı kalsın diye durur. */
     public PlayerSkinWidget(int genislik, int yukseklik, EntityModelSet modeller, Supplier<PlayerSkin> skin) {
@@ -34,7 +34,7 @@ public class PlayerSkinWidget extends AbstractWidget {
 
     @Override
     protected void onDrag(double x, double y, double dx, double dy) {
-        donus = (donus + (float) dx * 2f) % 360f;
+        donus = (donus - (float) dx * 2f) % 360f;
         egim = Math.max(-45f, Math.min(45f, egim - (float) dy * 2f));
     }
 
